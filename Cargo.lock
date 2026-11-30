@@ -137,7 +137,7 @@ dependencies = [
 
 [[package]]
 name = "dprint-plugin-typstyle"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "dprint-core",
  "dprint-development",
