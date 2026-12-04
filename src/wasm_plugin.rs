@@ -6,6 +6,7 @@ use dprint_core::configuration::GlobalConfiguration;
 use dprint_core::generate_plugin_code;
 use dprint_core::plugins::CheckConfigUpdatesMessage;
 use dprint_core::plugins::ConfigChange;
+use dprint_core::plugins::FileEncoding;
 use dprint_core::plugins::FileMatchingInfo;
 use dprint_core::plugins::FormatError;
 use dprint_core::plugins::FormatResult;
@@ -14,6 +15,7 @@ use dprint_core::plugins::PluginResolveConfigurationResult;
 use dprint_core::plugins::SyncFormatRequest;
 use dprint_core::plugins::SyncHostFormatRequest;
 use dprint_core::plugins::SyncPluginHandler;
+use dprint_core::plugins::decode_file_bytes;
 
 struct TypstylePluginHandler;
 
@@ -65,13 +67,21 @@ impl SyncPluginHandler<Configuration> for TypstylePluginHandler {
     request: SyncFormatRequest<Configuration>,
     _format_with_host: impl FnMut(SyncHostFormatRequest) -> FormatResult,
   ) -> FormatResult {
-    let file_text = String::from_utf8(request.file_bytes)?;
-    let result = match request.range {
+    let (file_text, encoding) = decode_file_bytes(request.file_bytes)?;
+    // the range is byte offsets into the file's bytes, so shift it past a UTF-8 BOM and format all of a UTF-16 file
+    let range = match encoding {
+      FileEncoding::Utf8 => request.range,
+      FileEncoding::Utf8Bom => request
+        .range
+        .map(|range| range.start.saturating_sub(3)..range.end.saturating_sub(3)),
+      FileEncoding::Utf16Le | FileEncoding::Utf16Be => None,
+    };
+    let result = match range {
       Some(range) => super::format_text_range(request.file_path, &file_text, range, request.config),
       None => super::format_text(request.file_path, &file_text, request.config),
     }
     .map_err(FormatError::new)?;
-    Ok(result.map(|file_text| file_text.into_bytes()))
+    Ok(result.map(|file_text| encoding.encode(file_text)))
   }
 }
 
