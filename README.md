@@ -37,7 +37,7 @@ Works with no configuration by default. To add configuration, specify a `"typst"
 
 1. typst section in dprint.json
 1. [global config in dprint.json](https://dprint.dev/config/#global-configuration)
-1. [default values in typstyle-core](https://github.com/typstyle-rs/typstyle/blob/v0.15.1/crates/typstyle-core/src/config.rs#L36-L43)
+1. [default values in typstyle-core](https://github.com/typstyle-rs/typstyle/blob/v0.15.3/crates/typstyle-core/src/config.rs#L80-L92)
 
 ### Option name mappings
 
