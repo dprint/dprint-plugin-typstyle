@@ -23,12 +23,14 @@ pub fn format_text(_file_path: &Path, input_text: &str, config: &Configuration) 
   let formatted = Typstyle::new(build_config(config, LineEnding::Lf))
     .format_text(input_text.replace("\r\n", "\n"))
     .render()?;
-  let formatted = if new_line == "\n" {
-    formatted
+  // compare before converting the newlines so that unchanged text isn't copied
+  Ok(if input_text.split(new_line).eq(formatted.split('\n')) {
+    None
+  } else if new_line == "\n" {
+    Some(formatted)
   } else {
-    formatted.replace('\n', new_line)
-  };
-  Ok(if formatted == input_text { None } else { Some(formatted) })
+    Some(formatted.replace('\n', new_line))
+  })
 }
 
 /// Formats only the part of the text within the provided byte range.
