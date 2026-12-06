@@ -107,6 +107,50 @@ fn should_not_change_range_out_of_bounds() {
   assert_eq!(result, None);
 }
 
+#[test]
+fn should_use_new_line_kind() {
+  let file_path = PathBuf::from("./file.typ");
+  let mut config = default_config();
+  // auto keeps the file's newlines, including the ones inside raw blocks
+  let crlf_text = "#let x=1\r\n```\r\nraw\r\n```\r\n";
+  assert_eq!(
+    format_text(&file_path, crlf_text, &config).unwrap().unwrap(),
+    "#let x = 1\r\n```\r\nraw\r\n```\r\n"
+  );
+  assert_eq!(format_text(&file_path, "#let x = 1\r\n", &config).unwrap(), None);
+
+  config.new_line_kind = NewLineKind::LineFeed;
+  assert_eq!(
+    format_text(&file_path, crlf_text, &config).unwrap().unwrap(),
+    "#let x = 1\n```\nraw\n```\n"
+  );
+
+  config.new_line_kind = NewLineKind::CarriageReturnLineFeed;
+  assert_eq!(
+    format_text(&file_path, "#let x=1\n```\nraw\n```\n", &config)
+      .unwrap()
+      .unwrap(),
+    "#let x = 1\r\n```\r\nraw\r\n```\r\n"
+  );
+  assert_eq!(
+    format_text_range(&file_path, "#let f(x)={x}\r\n", 0..14, &config)
+      .unwrap()
+      .unwrap(),
+    "#let f(x) = { x }\r\n"
+  );
+}
+
+#[test]
+fn should_use_global_new_line_kind() {
+  let global_config = GlobalConfiguration {
+    new_line_kind: Some(NewLineKind::CarriageReturnLineFeed),
+    ..Default::default()
+  };
+  let result = resolve_config(Default::default(), &global_config);
+  assert!(result.diagnostics.is_empty());
+  assert_eq!(result.config.new_line_kind, NewLineKind::CarriageReturnLineFeed);
+}
+
 fn default_config() -> Configuration {
   resolve_config(Default::default(), &GlobalConfiguration::default()).config
 }

@@ -59,6 +59,13 @@ pub fn resolve_config(
       &mut diagnostics,
     ),
     wrap_mode: get_value(&mut config, "wrapMode", WrapMode::default(), &mut diagnostics),
+    // typstyle keeps the file's line endings by default, which is closest to "auto"
+    new_line_kind: get_value(
+      &mut config,
+      "newLineKind",
+      global_config.new_line_kind.unwrap_or(NewLineKind::Auto),
+      &mut diagnostics,
+    ),
   };
 
   diagnostics.extend(get_unknown_property_diagnostics(config));

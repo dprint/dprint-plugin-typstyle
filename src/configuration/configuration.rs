@@ -1,6 +1,7 @@
 use std::fmt;
 use std::str::FromStr;
 
+use dprint_core::configuration::NewLineKind;
 use serde::Deserialize;
 use serde::Serialize;
 
@@ -30,6 +31,9 @@ pub struct Configuration {
 
   // Text wrapping mode for markup
   pub wrap_mode: WrapMode,
+
+  // line_ending in typstyle-core
+  pub new_line_kind: NewLineKind,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]

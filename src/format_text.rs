@@ -1,7 +1,9 @@
 use std::ops::Range;
 use std::path::Path;
 
+use dprint_core::configuration::resolve_new_line_kind;
 use typst_syntax::Source;
+use typstyle_core::LineEnding;
 use typstyle_core::Typstyle;
 
 use crate::configuration::Configuration;
@@ -15,7 +17,17 @@ pub enum FormatError {
 }
 
 pub fn format_text(_file_path: &Path, input_text: &str, config: &Configuration) -> Result<Option<String>, FormatError> {
-  let formatted = Typstyle::new(build_config(config)).format_text(input_text).render()?;
+  // typstyle keeps the newlines inside literal text (ex. raw blocks) as they are, so give it line
+  // feeds only and apply the newline kind afterwards
+  let new_line = resolve_new_line_kind(input_text, config.new_line_kind);
+  let formatted = Typstyle::new(build_config(config, LineEnding::Lf))
+    .format_text(input_text.replace("\r\n", "\n"))
+    .render()?;
+  let formatted = if new_line == "\n" {
+    formatted
+  } else {
+    formatted.replace('\n', new_line)
+  };
   Ok(if formatted == input_text { None } else { Some(formatted) })
 }
 
@@ -30,7 +42,14 @@ pub fn format_text_range(
   config: &Configuration,
 ) -> Result<Option<String>, FormatError> {
   let range = clamp_to_char_boundaries(input_text, range);
-  let result = Typstyle::new(build_config(config)).format_source_range(Source::detached(input_text), range)?;
+  // the text outside the range isn't touched, so only the newlines typstyle generates follow the
+  // newline kind here
+  let line_ending = match resolve_new_line_kind(input_text, config.new_line_kind) {
+    "\r\n" => LineEnding::Crlf,
+    _ => LineEnding::Lf,
+  };
+  let result =
+    Typstyle::new(build_config(config, line_ending)).format_source_range(Source::detached(input_text), range)?;
 
   let source_range = result.source_range;
   if source_range.start > source_range.end || source_range.end > input_text.len() {
@@ -44,13 +63,14 @@ pub fn format_text_range(
   Ok(if formatted == input_text { None } else { Some(formatted) })
 }
 
-fn build_config(config: &Configuration) -> typstyle_core::Config {
+fn build_config(config: &Configuration, line_ending: LineEnding) -> typstyle_core::Config {
   typstyle_core::Config {
     tab_spaces: config.indent_width as usize,
     max_width: config.line_width as usize,
     blank_lines_upper_bound: config.blank_lines_upper_bound as usize,
     reorder_import_items: config.reorder_import_items,
     wrap_mode: config.wrap_mode.into(),
+    line_ending,
     ..Default::default()
   }
 }
