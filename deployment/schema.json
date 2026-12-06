@@ -76,6 +76,21 @@
           "Typst is a markup-based typesetting system. It is fast and easy to learn. Its scripting language is powerful."
         ]
       }
+    },
+    "newLineKind": {
+      "description": "The kind of newline to use.",
+      "type": "string",
+      "default": "auto",
+      "oneOf": [{
+        "const": "auto",
+        "description": "For each file, uses the newline kind found at the end of the last line."
+      }, {
+        "const": "crlf",
+        "description": "Uses carriage return, line feed."
+      }, {
+        "const": "lf",
+        "description": "Uses line feed."
+      }]
     }
   }
 }

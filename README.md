@@ -48,6 +48,7 @@ Works with no configuration by default. To add configuration, specify a `"typst"
 | blankLinesUpperBound   | `none`               | blank_lines_upper_bound | `none`                               |
 | reorderImportItems     | `none`               | reorder_import_items    | no-reorder-import-items # disable    |
 | wrapMode               | `none`               | wrap_mode               | wrap-text (`none`/`fill`/`sentence`) |
+| newLineKind            | newLineKind          | line_ending             | line-ending (`lf`/`crlf`/`preserve`) |
 
 ## JS Formatting API
 
