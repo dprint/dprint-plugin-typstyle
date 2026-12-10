@@ -15,7 +15,6 @@
     ],
     "configExcludes": []
   },
-  "x-overview": "Wrapper plugin that formats [Typst](https://typst.app) files via [Typstyle](https://github.com/typstyle-rs/typstyle).\n\nFormats .typ files.\n\n## Install and Setup\n\nIn your project's directory with a dprint.json file, run:\n\n```shellsession\ndprint add typstyle\n```\n\nThis will update your config file to have an entry for the plugin. Then optionally specify a `\"typst\"` property to add configuration:\n\n```jsonc\n{\n  \"typst\": {\n    // typstyle's config goes here\n  },\n  \"plugins\": [\n    \"npm:@dprint/typstyle@x.x.x\"\n  ]\n}\n```\n",
   "x-playground": {
     "input": [
       "#set page(paper:\"a4\",margin:(x:2cm,y:2.5cm))",
