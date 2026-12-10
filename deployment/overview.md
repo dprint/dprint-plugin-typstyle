@@ -2,7 +2,7 @@ Wrapper plugin that formats [Typst](https://typst.app) files via [Typstyle](http
 
 Formats .typ files.
 
-## Install and Setup
+## Install and setup
 
 In your project's directory with a dprint.json file, run:
 
