@@ -1,0 +1,24 @@
+Wrapper plugin that formats [Typst](https://typst.app) files via [Typstyle](https://github.com/typstyle-rs/typstyle).
+
+Formats .typ files.
+
+## Install and setup
+
+In your project's directory with a dprint.json file, run:
+
+```shellsession
+dprint add typstyle
+```
+
+This will update your config file to have an entry for the plugin. Then optionally specify a `"typst"` property to add configuration:
+
+```jsonc
+{
+  "typst": {
+    // typstyle's config goes here
+  },
+  "plugins": [
+    "npm:@dprint/typstyle@x.x.x"
+  ]
+}
+```

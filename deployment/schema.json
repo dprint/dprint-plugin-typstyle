@@ -2,6 +2,19 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://plugins.dprint.dev/dprint/dprint-plugin-typstyle/0.0.0/schema.json",
   "type": "object",
+  "x-plugin": {
+    "displayName": "typstyle",
+    "description": "typstyle (Typst) wrapper plugin.",
+    "keywords": [
+      "typst",
+      "typstyle"
+    ],
+    "configKey": "typst",
+    "fileExtensions": [
+      "typ"
+    ],
+    "configExcludes": []
+  },
   "x-playground": {
     "input": [
       "#set page(paper:\"a4\",margin:(x:2cm,y:2.5cm))",
